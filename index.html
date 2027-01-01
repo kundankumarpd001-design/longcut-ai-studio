@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LongCut AI</title>
+  <style>
+    :root { --bg:#0F1115; --card:#1A1F2B; --amber:#F59E0B; --text:#F3F4F6; --muted:#9CA3AF; --border:#2D3548; }
+    body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); margin:0; padding:14px; }
+    .topbar { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .logo { width:38px; height:38px; border-radius:10px; background:#2A2111; border:1px solid var(--amber); display:grid; place-items:center; color:var(--amber); font-weight:800; }
+    h1 { margin:0; font-size:19px; color:var(--amber); }
+    .sub { font-size:12px; color:var(--muted); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .label { font-size:13px; font-weight:600; margin-bottom:6px; display:block; }
+    textarea { width:100%; box-sizing:border-box; min-height:96px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); padding:10px; font-size:14px; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .chip { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:10px; font-size:12px; cursor:pointer; }
+    .chip.active { border-color:var(--amber); color:var(--amber); background:#261E10; }
+    .cta { width:100%; margin-top:14px; padding:13px; border-radius:12px; border:1px solid var(--amber); background:#3A2A0E; color:#FDE68A; font-weight:700; font-size:15px; cursor:pointer; }
+    .hint { font-size:11px; color:var(--muted); text-align:center; margin-top:8px; }
+    .bar { height:8px; background:#0F1115; border-radius:999px; overflow:hidden; margin:8px 0; }
+    .fill { height:100%; width:34%; background:var(--amber); }
+    .scene { background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:9px; margin-top:7px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">LC</div>
+    <div>
+      <h1>LongCut AI</h1>
+      <div class="sub">5–10 Min AI Long-Form Video Studio • com.kundan.longcutai</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="label" for="prompt">Enter Prompt / Story Idea</label>
+    <textarea id="prompt" placeholder="5-10 minute ka documentary, story ya tutorial prompt likhein..."></textarea>
+
+    <span class="label" style="margin-top:10px;">Duration</span>
+    <div class="row" id="durations">
+      <button type="button" class="chip" data-min="5">5 Min (~20 Scenes)</button>
+      <button type="button" class="chip" data-min="8">8 Min (~32 Scenes)</button>
+      <button type="button" class="chip active" data-min="10">10 Min (~40 Scenes)</button>
+    </div>
+
+    <span class="label" style="margin-top:10px;">Style &amp; Vibe</span>
+    <div class="row" id="styles">
+      <button type="button" class="chip active">Documentary</button>
+      <button type="button" class="chip">Cinematic</button>
+      <button type="button" class="chip">Storytelling</button>
+      <button type="button" class="chip">Tutorial</button>
+    </div>
+
+    <span class="label" style="margin-top:10px;">Background Music</span>
+    <div class="row" id="music">
+      <button type="button" class="chip active">Cinematic Orchestral</button>
+      <button type="button" class="chip">Inspiring Ambient</button>
+      <button type="button" class="chip">Lo-Fi</button>
+    </div>
+
+    <button type="button" class="cta" onclick="startJob()">Generate Video (Background Render Queue)</button>
+    <div class="hint">App close ya phone lock kar sakte hain; cloud queue complete hone par notify karega.</div>
+  </div>
+
+  <div class="card" id="queueCard">
+    <strong>Current Active Render</strong>
+    <div class="sub" id="jobMeta">#LC-89240 — Ready for storyboard</div>
+    <div class="bar"><div class="fill" id="progressBar"></div></div>
+    <div id="scenes"></div>
+  </div>
+
+  <script>
+    let selectedMin = 10;
+    function bindGroup(id, onPick) {
+      const chips = [...document.querySelectorAll(`#${id} .chip`)];
+      chips.forEach(c => c.addEventListener('click', () => {
+        chips.forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+        if (onPick) onPick(c);
+      }));
+    }
+    bindGroup('durations', c => selectedMin = Number(c.dataset.min));
+    bindGroup('styles');
+    bindGroup('music');
+
+    function startJob() {
+      const prompt = document.getElementById('prompt').value.trim() || '10-minute space exploration documentary';
+      const style = document.querySelector('#styles .chip.active').textContent;
+      const music = document.querySelector('#music .chip.active').textContent;
+      const total = selectedMin * 4;
+      const id = '#LC-' + Math.floor(10000 + Math.random() * 90000);
+      document.getElementById('jobMeta').textContent = `${id} — ${style} • Music: ${music} (${total} scenes planned)`;
+      document.getElementById('progressBar').style.width = '25%';
+      const box = document.getElementById('scenes');
+      box.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const d = document.createElement('div');
+        d.className = 'scene';
+        d.textContent = `Scene ${i}/${total} (15s): ${prompt} [Voice + ${music}]`;
+        box.appendChild(d);
+      }
+    }
+  </script>
+</body>
+</html>
